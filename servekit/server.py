@@ -1,6 +1,7 @@
 """Start and stop llama-server from a script, so every measurement says exactly which flags it ran with."""
 from __future__ import annotations
 
+import sys
 import os
 import shutil
 import signal
@@ -66,7 +67,10 @@ def llama_server(model: str, port: int = 8792, ctx: int = 4096, parallel: int = 
             time.sleep(0.4)
         yield url, argv
     finally:
-        proc.send_signal(signal.SIGINT)
+        if sys.platform == "win32":
+            proc.terminate()
+        else:
+            proc.send_signal(signal.SIGINT)
         try:
             proc.wait(timeout=20)
         except subprocess.TimeoutExpired:
